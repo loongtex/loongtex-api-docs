@@ -24,6 +24,7 @@
 | GitHub 集成 | `/epp/user/github`、`/epp/article/github` | [github/api.md](github/api.md) | 账号绑定、项目仓库绑定、手动 Push / Pull、自动 Pull 与冲突处理 |
 | 笔记（blog） | `/epp/blog` | [blog/api.md](blog/api.md) | 笔记访问历史 |
 | 标签（tags） | `/epp/tags` | [tags/api.md](tags/api.md) | 项目 / 笔记 / 文献统一标签库与目标挂载 |
+| 管理员（跨域） | 各域 `/admin`、`/epp/logs`、`/epp/user/stats`、`/epp/agno` | [admin/api.md](admin/api.md) | 管理员鉴权、前端错误日志、文件历史统计、管理员编译与 PDF 下载、笔记 / 订单 / 注册统计、AgentOS 管理接口 |
 
 ### 暂未整理的域
 
@@ -32,11 +33,7 @@
 | 业务域 | 接口前缀 | 代码位置 |
 |---|---|---|
 | 助手（assistant） | `/epp/assistant` | `routers/assistant/`（SSE 对话、公式识别） |
-| 用户（user） | `/epp/user` | `routers/user/`（GitHub 账号、用户统计） |
-| 订单（order） | `/epp/order` | `routers/order/` |
 | 符号（symbol） | `/epp/symbol` | `routers/symbol.py` |
-| 访问日志（logs） | `/epp/logs` | `routers/logs.py` |
-| AgentOS | `/epp/agno` | `core/agentos.py`（管理接口需 `AGENTOS_SECURITY_KEY`） |
 
 ## 维护约定
 
