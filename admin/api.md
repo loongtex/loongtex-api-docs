@@ -184,6 +184,114 @@ data: {"code": 200, "data": "[INFO] ..."}
 - `today_users`：今日注册数；
 - `daily_registrations`：近 90 天内每日注册数，按日期倒序，只包含有注册的日期，不补零。
 
+## 工作台部署与回滚
+
+用于更新后台托管的 LoongTeX 工作台静态站点（nginx 直接托管
+`/var/www/loongtex-workbench`）。接口均在 `/epp/admin/workbench` 下，需要管理员
+JWT（`get_super_user`），错误统一为
+`{"detail": {"code": "...", "message": "...", "meta": {}}}`。
+
+### 上传压缩包
+
+`POST /epp/admin/workbench/upload`
+
+请求为 `multipart/form-data`，字段 `file` 为前端构建好的 `dist` 压缩包（zip）。
+后端只把包存入暂存区并校验，**不会立即替换线上文件**：
+
+- 若包内所有文件都在同一个顶层目录下（如 `dist/index.html`），自动剥掉该层，
+  使 `index.html` 等直接落在目标目录；忽略 `__MACOSX/` 与 `.DS_Store`。
+- 校验失败或超限时返回 `400` / `413`，错误码如 `workbench_invalid_zip`、
+  `workbench_unsafe_zip`、`workbench_empty_zip`、`workbench_zip_too_large`、
+  `workbench_zip_too_many_files`、`workbench_extracted_too_large`。
+- 默认限制：压缩包 ≤ 100MB、解压后 ≤ 500MB、文件数 ≤ 10000；未确认的上传 24
+  小时后自动清理。
+
+响应 `201`：
+
+```json
+{
+  "upload_id": "0123456789abcdef0123456789abcdef",
+  "filename": "dist.zip",
+  "size_bytes": 1234567,
+  "sha256": "…",
+  "file_count": 128,
+  "extracted_bytes": 4567890,
+  "entries_preview": ["index.html", "assets/app.js"],
+  "uploaded_at": "2026-12-28T06:00:00+00:00",
+  "uploaded_by": "c6cf9a58-568a-11ee-abc1-0242ac120002"
+}
+```
+
+`entries_preview` 最多展示前 50 个解压后的相对路径。
+
+### 确认部署
+
+`POST /epp/admin/workbench/confirm`
+
+```json
+{"upload_id": "0123456789abcdef0123456789abcdef"}
+```
+
+解压到目标目录同级的临时目录后，把旧目录移入备份、把新目录移入
+`/var/www/loongtex-workbench`；任何一步失败都会恢复旧目录，不会留下空站点。
+确认成功后暂存包被清理，旧版本保留为备份。响应结构与 `status` 一致。
+
+### 查看部署状态与备份
+
+`GET /epp/admin/workbench/status`
+
+```json
+{
+  "target_dir": "/var/www/loongtex-workbench",
+  "current": {
+    "upload_id": "0123456789abcdef0123456789abcdef",
+    "filename": "dist.zip",
+    "sha256": "…",
+    "uploaded_at": "2026-12-28T06:00:00+00:00",
+    "deployed_at": "2026-12-28T06:01:00+00:00",
+    "restored_from_backup": null
+  },
+  "backups": [
+    {
+      "backup_id": "20261228-140000-123456-abcd",
+      "created_at": "2026-12-28T06:01:00+00:00",
+      "reason": "deploy",
+      "snapshot": {
+        "upload_id": null,
+        "filename": null,
+        "sha256": null,
+        "uploaded_at": null,
+        "deployed_at": null,
+        "restored_from_backup": null
+      }
+    }
+  ]
+}
+```
+
+- `current` 在从未部署过时为 `null`；
+- `backups` 按时间倒序排列，`reason` 为 `deploy` 或 `rollback`；
+- `snapshot` 是产生该备份时被替换版本的部署信息，首次部署前就存在的目录为
+  `null` 或信息不全的字段；
+- 备份存放在 `/var/www/.loongtex-workbench/backups/<backup_id>/`，默认保留最近
+  5 份，超出自动清理最旧的。
+
+### 回滚
+
+`POST /epp/admin/workbench/rollback`
+
+请求体可省略或为空对象；也可以指定要恢复的备份：
+
+```json
+{"backup_id": "20261228-140000-123456-abcd"}
+```
+
+不传 `backup_id` 时回滚到最近一份备份。回滚前会把当前版本也存为一份备份，
+因此回滚操作本身可以再次回滚回去。响应结构与 `status` 一致。
+
+- 没有任何备份或指定的 `backup_id` 不存在：`404`，错误码
+  `workbench_backup_not_found`。
+
 ## AgentOS 管理接口
 
 Agno AgentOS 子应用挂载在 `/epp/agno`（实现见 `core/agentos.py`），鉴权与上面的
