@@ -2,9 +2,9 @@
 
 文献解析、折叠阅读、删除清理的功能说明。
 
-- 字段级接口文档：[api/literature.md](api/literature.md)
-- 前端渲染契约：[literature-reader-frontend.md](literature-reader-frontend.md)
-- 改码规范：[../AGENTS.md](../AGENTS.md)
+- 字段级接口文档：[api.md](api.md)
+- 前端渲染契约：[reader-frontend.md](reader-frontend.md)
+- 改码规范：仓库根目录 `AGENTS.md`
 
 ## 文献解析档位
 
@@ -75,7 +75,7 @@ BIGMODEL_PARSER_TIMEOUT=3600
 - 内容：`raw/` 下保留 `*_md_full.md`、逐页 `*_ocr_pageN.json`、`images/`；
   `manifest.json` 记录产物清单，`pages.json` 记录页元数据。
 - 接口：启动、状态、分页、全文 Markdown、图片资产共 5 个，字段见
-  [api/literature.md](api/literature.md) 第 23–27 节。
+  [api.md](api.md) 第 23–27 节。
 - 计费：prime 按页后付费，约 0.12 元/页；单文件上限 100MB。
 
 ## BibTeX 导出
@@ -130,15 +130,15 @@ BIGMODEL_PARSER_TIMEOUT=3600
 `html`、`caption_unit_id`、`rows/cols`），`flow` 用 `{"type": "table"}`
 标出阅读位置；caption 仍是普通 unit，按五级正常折叠。
 
-单节 `units[].reader` 的字段明细见 [api/literature.md](api/literature.md) 第 20 节
+单节 `units[].reader` 的字段明细见 [api.md](api.md) 第 20 节
 「读取单节 token 视图」；token 语义、稳定 ID 与前端消费方式见
-[literature-reader-frontend.md](literature-reader-frontend.md) 第 3、4 节。
+[reader-frontend.md](reader-frontend.md) 第 3、4 节。
 
 折叠任务新增 `retry_failed`：即使上次已 `finished` 也重新检查一遍，已完成的节仍复用，
 只重跑缺失/兜底/部分降级的节。
 
 前端渲染、稳定 token id、五级动画和预取策略见
-[literature-reader-frontend.md](literature-reader-frontend.md)。
+[reader-frontend.md](reader-frontend.md)。
 
 质量评测（需要配置模型；结果写到临时目录）：
 
