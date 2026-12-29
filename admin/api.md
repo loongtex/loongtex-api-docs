@@ -304,8 +304,35 @@ Agno AgentOS 子应用挂载在 `/epp/agno`（实现见 `core/agentos.py`），�
   `/epp/agno/docs/oauth2-redirect`；
 - 其余接口（agents、sessions、runs、metrics、traces 等）均需 Bearer 安全密钥，
   具体路径与字段以 `/epp/agno/openapi.json` 为准；
-- 轻量管理页：`GET /epp/agno/admin`（及 `/admin/`），返回静态 HTML，无需鉴权；
-  页面引导访问者输入 `AGENTOS_SECURITY_KEY` 并存入浏览器 localStorage，再以同源
-  Bearer token 调用 `/epp/agno/*`；
 - 官方控制面 `https://os.agno.com` 也直接请求本服务，endpoint 填
   `https://<接口域名>/epp/agno`、Security Key 填 `AGENTOS_SECURITY_KEY`。
+
+## AgentOS 管理代理
+
+前端管理页不直接持有 `AGENTOS_SECURITY_KEY`，改为调用 `/epp/admin/agentos/*`
+只读代理接口；鉴权与上面的管理员接口一致，使用 `Authorization: Bearer <JWT>`
+并经 `get_super_user` 校验。后端注入安全密钥后转发到 `/epp/agno` 子应用，响应
+原样透传（包括 AgentOS 的错误体）。
+
+| 接口 | 对应 AgentOS 接口 | 说明 |
+|---|---|---|
+| `GET /epp/admin/agentos/info` | `/info` | 实例信息、agent / 会话数 |
+| `GET /epp/admin/agentos/health` | `/health` | 健康检查 |
+| `GET /epp/admin/agentos/config` | `/config` | 配置摘要 |
+| `GET /epp/admin/agentos/agents` | `/agents` | 已注册 Agent 列表 |
+| `GET /epp/admin/agentos/agents/{agent_id}` | `/agents/{agent_id}` | Agent 详情 |
+| `GET /epp/admin/agentos/agents/{agent_id}/runs` | `/agents/{agent_id}/runs` | Agent 运行记录 |
+| `GET /epp/admin/agentos/agents/{agent_id}/runs/{run_id}` | `/agents/{agent_id}/runs/{run_id}` | 运行详情 |
+| `GET /epp/admin/agentos/sessions` | `/sessions` | 会话分页列表，支持 `limit` / `page` / `session_name` / `component_id` 等查询参数 |
+| `GET /epp/admin/agentos/sessions/{session_id}` | `/sessions/{session_id}` | 会话详情 |
+| `GET /epp/admin/agentos/sessions/{session_id}/runs` | `/sessions/{session_id}/runs` | 会话运行记录 |
+| `GET /epp/admin/agentos/sessions/{session_id}/runs/{run_id}` | `/sessions/{session_id}/runs/{run_id}` | 运行详情 |
+| `GET /epp/admin/agentos/metrics` | `/metrics` | 按天聚合的 runs / sessions / users / tokens |
+| `GET /epp/admin/agentos/traces/filter-schema` | `/traces/filter-schema` | 链路筛选项定义 |
+| `GET /epp/admin/agentos/traces` | `/traces` | 链路列表，支持 `limit` / `page` 等 |
+| `GET /epp/admin/agentos/traces/{trace_id}` | `/traces/{trace_id}` | 链路详情 |
+
+- 查询参数原样透传给 AgentOS，字段含义以 `/epp/agno/openapi.json` 为准；
+- 当前只开放只读 GET 接口，会话删除 / 重命名等写操作未暴露；
+- 鉴权失败返回 `401` / `403`（平台管理员错误格式）；AgentOS 不可用返回 `503`，
+  转发异常返回 `502`。
