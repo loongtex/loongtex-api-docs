@@ -4,7 +4,7 @@
 
 `GET /epp/article/manage/my`
 
-返回当前用户的项目，按 `modified_time` 倒序分页；每个项目直接带上标签，前端无需再调 batch。
+返回当前用户的项目，按 `modified_time` 倒序分页；每个项目直接带上标签，前端无需再调 batch。`modified_time` 作为“最近使用时间”：进入项目（编辑器 WS 建连成功）时更新一次，编辑保存过程中不重复写入。
 
 ### 查询参数
 
