@@ -24,7 +24,8 @@
 | GitHub 集成 | `/epp/user/github`、`/epp/article/github` | [github/api.md](github/api.md) | 账号绑定、项目仓库绑定、手动 Push / Pull、自动 Pull 与冲突处理 |
 | 笔记（blog） | `/epp/blog` | [blog/api.md](blog/api.md) | 笔记访问历史 |
 | 标签（tags） | `/epp/tags` | [tags/api.md](tags/api.md) | 项目 / 笔记 / 文献统一标签库与目标挂载 |
-| 管理员（跨域） | 各域 `/admin`、`/epp/logs`、`/epp/user/stats`、`/epp/admin/workbench`、`/epp/agno` | [admin/api.md](admin/api.md) | 管理员鉴权、前端错误日志、文件历史统计、管理员编译与 PDF 下载、笔记 / 订单 / 注册统计、工作台部署与回滚、AgentOS 管理接口 |
+| AgentOS | `/epp/agno`、`/epp/admin/agentos` | [agentos/api.md](agentos/api.md) | 控制面（安全密钥）、前端管理代理（管理员 JWT）、第一批只读接口与响应结构 |
+| 管理员（跨域） | 各域 `/admin`、`/epp/logs`、`/epp/user/stats`、`/epp/admin/workbench` | [admin/api.md](admin/api.md) | 管理员鉴权、前端错误日志、文件历史统计、管理员编译与 PDF 下载、笔记 / 订单 / 注册统计、工作台部署与回滚 |
 
 ### 暂未整理的域
 
